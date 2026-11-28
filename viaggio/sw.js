@@ -1,6 +1,6 @@
 // Service worker di Viaggio di Babbo Natale: tiene il gioco in memoria per l'uso offline.
 // Quando aggiorni il gioco, cambia il numero di versione qui sotto.
-const VERSION = 'viaggio-v1';
+const VERSION = 'viaggio-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 

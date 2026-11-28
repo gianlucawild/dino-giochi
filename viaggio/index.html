@@ -259,6 +259,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const INK = '#22264a';
 const O = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const Ow = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const ART = {
   house(wall, roof, glow = '#ffd75e') {
     return `<svg viewBox="0 0 220 200"><path d="M150 40v-22h22v40" fill="#7a4a2a" ${O}/>
@@ -420,7 +421,7 @@ const ART2 = {
       <path d="M18 84Q2 110 14 126Q24 110 26 96Z M102 84Q118 110 106 126Q96 110 94 96Z" fill="#2a2f4a" ${O}/>
       <circle cx="46" cy="62" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="74" cy="62" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/>
       <circle cx="48" cy="63" r="3.5" fill="${INK}"/><circle cx="76" cy="63" r="3.5" fill="${INK}"/>
-      <path d="M50 74L60 86L70 74Z" fill="#ff9a3d" ${O} stroke-width="3"/><ellipse cx="38" cy="78" rx="6" ry="3.5" fill="#ff8aa0" opacity=".7"/><ellipse cx="82" cy="78" rx="6" ry="3.5" fill="#ff8aa0" opacity=".7"/>
+      <path d="M50 74L60 86L70 74Z" fill="#ff9a3d" ${Ow(3)}/><ellipse cx="38" cy="78" rx="6" ry="3.5" fill="#ff8aa0" opacity=".7"/><ellipse cx="82" cy="78" rx="6" ry="3.5" fill="#ff8aa0" opacity=".7"/>
       <path d="M38 150h18M64 150h18" stroke="#ff9a3d" stroke-width="10" stroke-linecap="round"/>
       <path d="M26 54Q60 22 94 54" fill="none" stroke="#e2403f" stroke-width="9" stroke-linecap="round"/></svg>`;
   },
@@ -439,10 +440,10 @@ const ART2 = {
       <circle cx="90" cy="76" r="5" fill="${INK}"/><circle cx="130" cy="76" r="5" fill="${INK}"/><path d="M98 92q12 8 24 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
       <ellipse cx="78" cy="88" rx="8" ry="5" fill="#ff9ab0" opacity=".6"/><ellipse cx="142" cy="88" rx="8" ry="5" fill="#ff9ab0" opacity=".6"/></svg>`;
   },
-  flag() { return `<svg viewBox="0 0 60 70"><path d="M10 66V6" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M12 8h40l-10 12 10 12H12Z" fill="#e2403f" ${O} stroke-width="4"/></svg>`; },
+  flag() { return `<svg viewBox="0 0 60 70"><path d="M10 66V6" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M12 8h40l-10 12 10 12H12Z" fill="#e2403f" ${Ow(4)}/></svg>`; },
   starIc() { return `<svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd23c" ${O}/></svg>`; },
   hand() { return `<svg viewBox="0 0 60 90"><rect x="18" y="4" width="24" height="50" rx="12" fill="#fff" stroke="${INK}" stroke-width="5"/><rect x="4" y="40" width="52" height="46" rx="20" fill="#fff" stroke="${INK}" stroke-width="5"/></svg>`; },
-  smallGift() { return `<svg viewBox="0 0 80 80"><rect x="10" y="30" width="60" height="44" rx="6" fill="#e2403f" ${O} stroke-width="4"/><rect x="6" y="22" width="68" height="14" rx="4" fill="#e2403f" ${O} stroke-width="4"/><rect x="34" y="22" width="12" height="52" fill="#ffc93c" stroke="${INK}" stroke-width="3"/><path d="M40 22Q26 2 20 12Q18 22 40 22Q62 22 60 12Q54 2 40 22Z" fill="#ffc93c" stroke="${INK}" stroke-width="3"/></svg>`; },
+  smallGift() { return `<svg viewBox="0 0 80 80"><rect x="10" y="30" width="60" height="44" rx="6" fill="#e2403f" ${Ow(4)}/><rect x="6" y="22" width="68" height="14" rx="4" fill="#e2403f" ${Ow(4)}/><rect x="34" y="22" width="12" height="52" fill="#ffc93c" stroke="${INK}" stroke-width="3"/><path d="M40 22Q26 2 20 12Q18 22 40 22Q62 22 60 12Q54 2 40 22Z" fill="#ffc93c" stroke="${INK}" stroke-width="3"/></svg>`; },
   lock: () => ART.lock()
 };
 
@@ -657,7 +658,9 @@ function stopGame() { cancelAnimationFrame(raf); G = null; }
 let last = 0;
 function loop(now) {
   if (!G) return;
-  const dt = Math.min(.05, (now - last) / 1000); last = now; G.t += dt; update(dt); if (!G) return; draw(); raf = requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; G.t += dt;
+  try { update(dt); if (!G) return; draw(); } catch (e) { console.warn(e); }
+  if (G) raf = requestAnimationFrame(loop);
 }
 /* il dito: la slitta va verso l'altezza del dito */
 cv.addEventListener('pointerdown', e => { unlock(); if (!G || G.mode !== 'fly') return; G.touching = true; G.ty = e.clientY / H; $('#hint').hidden = true; cv.setPointerCapture(e.pointerId); });
@@ -699,8 +702,9 @@ function update(dt) {
 }
 function popStar(it, n = 10) { burstXY((it.x - G.d) * H, it.y * H, n); }
 
+const okImg = im => im && im.complete && im.naturalWidth > 0;
 function drawLayer(im, factor, hFrac, bottom = 1) {
-  if (!im || !im.width) return; const h = H * hFrac, w = h * (im.width / im.height), y = H * bottom - h;
+  if (!okImg(im)) return; const h = H * hFrac, w = h * (im.width / im.height), y = H * bottom - h;
   let off = -((G.d * H * factor) % w); for (let x = off; x < W; x += w) cx.drawImage(im, x, y, w + 1, h);
 }
 function drawStar(x, y, r, rot) {
@@ -730,8 +734,8 @@ function draw() {
   g.items.forEach(it => {
     if (it.got) return; const y = it.y * H, X = (it.x - g.d) * H; if (X < -200 || X > W + 200) return;
     if (it.t === 'star') drawStar(X, y + Math.sin(t * 3 + it.x * 5) * 5, H * .035, Math.sin(t * 2 + it.x) * .3);
-    if (it.t === 'gift') { const s = H * .1; cx.drawImage(IM.gift, X - s / 2, y - s / 2 + Math.sin(t * 2.5 + it.x) * 6, s, s); }
-    if (it.t === 'cloud') { const s = H * .24; cx.globalAlpha = it.hit ? .6 : 1; cx.drawImage(IM.cloud, X - s / 2, y - s * .3, s, s * 130 / 220); cx.globalAlpha = 1; }
+    if (it.t === 'gift' && okImg(IM.gift)) { const s = H * .1; cx.drawImage(IM.gift, X - s / 2, y - s / 2 + Math.sin(t * 2.5 + it.x) * 6, s, s); }
+    if (it.t === 'cloud' && okImg(IM.cloud)) { const s = H * .24; cx.globalAlpha = it.hit ? .6 : 1; cx.drawImage(IM.cloud, X - s / 2, y - s * .3, s, s * 130 / 220); cx.globalAlpha = 1; }
   });
   /* terreno davanti */
   drawLayer(IM.ground, 1, .14, 1);
@@ -743,9 +747,9 @@ function draw() {
   for (let i = g.deer - 1; i >= 0; i--) {
     const k = i % 2, row = Math.floor(i / 2), ox = s * .55 + row * dw * .75 + k * dw * .12, oy = -s * .32 - k * dh * .25 + Math.sin(t * 8 + i) * (g.mode === 'meet' ? 0 : 4);
     cx.strokeStyle = '#ffc93c'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(s * .4, -s * .15); cx.lineTo(ox + dw * .4, oy + dh * .55); cx.stroke();
-    cx.drawImage(IM.deer, ox, oy, dw, dh);
+    if (okImg(IM.deer)) cx.drawImage(IM.deer, ox, oy, dw, dh);
   }
-  cx.drawImage(IM.sleigh, -s * .75, -s * .55, s * 1.5, s * 1.5 * 170 / 260);
+  if (okImg(IM.sleigh)) cx.drawImage(IM.sleigh, -s * .75, -s * .55, s * 1.5, s * 1.5 * 170 / 260);
   cx.restore();
   /* neve davanti */
   cx.fillStyle = 'rgba(255,255,255,.9)';
